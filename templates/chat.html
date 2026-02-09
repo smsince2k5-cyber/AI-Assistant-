@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Chat</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#f0f2f5;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.chat-container{
+width:100%;
+max-width:500px;
+height:100vh;
+max-height:700px;
+background:white;
+display:flex;
+flex-direction:column;
+}
+
+.header{
+padding:15px;
+color:white;
+font-weight:bold;
+background:linear-gradient(45deg,#007bff,#00c6ff);
+}
+
+.messages{
+flex:1;
+padding:15px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+}
+
+.message{
+padding:10px 15px;
+margin:5px;
+border-radius:20px;
+max-width:75%;
+word-wrap:break-word;
+}
+
+.user{
+align-self:flex-end;
+background:linear-gradient(45deg,#007bff,#00c6ff);
+color:white;
+}
+
+.bot{
+align-self:flex-start;
+background:#e4e6eb;
+}
+
+.input-area{
+display:flex;
+padding:10px;
+border-top:1px solid #ddd;
+}
+
+input{
+flex:1;
+padding:12px;
+border-radius:20px;
+border:1px solid #ccc;
+outline:none;
+}
+
+button{
+margin-left:10px;
+padding:12px 20px;
+border:none;
+border-radius:20px;
+background:linear-gradient(45deg,#007bff,#00c6ff);
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+@media(max-width:600px){
+.chat-container{
+height:100vh;
+max-height:none;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+AI Assistant 
+</div>
+
+<div class="messages" id="messages"></div>
+
+<div class="input-area">
+
+<input id="input" placeholder="Type message..." onkeypress="if(event.key==='Enter') send()">
+
+<button onclick="send()">Send</button>
+
+</div>
+
+</div>
+
+<script>
+
+async function send(){
+
+let input=document.getElementById("input")
+
+let message=input.value.trim()
+
+if(!message) return
+
+add(message,"user")
+
+input.value=""
+
+add("Typing...","bot","typing")
+
+try{
+
+let response=await fetch("/api/chat/",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+message:message
+})
+
+})
+
+let data=await response.json()
+
+removeTyping()
+
+add(data.reply,"bot")
+
+}catch(error){
+
+removeTyping()
+
+add("Server connection error","bot")
+}
+}
+
+function add(text,type,id=null){
+let div=document.createElement("div")
+
+div.className="message "+type
+
+if(id) div.id=id
+
+div.innerText=text
+
+document.getElementById("messages").appendChild(div)
+
+scroll()
+
+}
+
+function removeTyping(){
+
+let typing=document.getElementById("searching")
+
+if(typing) typing.remove()
+
+}
+
+function scroll(){
+
+let messages=document.getElementById("messages")
+
+messages.scrollTop=messages.scrollHeight
+
+}
+
+</script>
+
+</body>
+</html>
